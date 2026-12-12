@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FeinBookReader</title>
+  <link rel="icon" href="/feinreader.ico" type="image/x-icon">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.7 14.3A9 9 0 0 1 9.7 3.3a9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="books" viewBox="0 0 24 24"><path d="M4 4v16m4-16v16m4-14v14m4-16 4 16"/></symbol>
+    <symbol id="reading" viewBox="0 0 24 24"><path d="M12 6v14C9 18 5 18 2 19V5c3-1 7-1 10 1Zm0 0c3-2 7-2 10-1v14c-3-1-7-1-10 1"/></symbol>
+    <symbol id="later" viewBox="0 0 24 24"><path d="M5.5 5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16L12 16.5 5.5 21Z"/></symbol>
+    <symbol id="finished" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5 4 13C-1 7.5 6.5 0 12 6.5 17.5 0 25 7.5 20 13Z"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m4 0-1 14H6L5 6m5 4v6m4-6v6"/></symbol>
+    <symbol id="restore" viewBox="0 0 24 24"><path d="M5 10a7.5 7.5 0 1 1 1.4 8M5 5v5h5"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="m10 2-.6 2.4-2.1 1.2L5 5l-2 3.5 1.8 1.8v3.4L3 15.5 5 19l2.3-.6 2.1 1.2L10 22h4l.6-2.4 2.1-1.2 2.3.6 2-3.5-1.8-1.8v-3.4L21 8.5 19 5l-2.3.6-2.1-1.2L14 2Z"/>
+    </symbol>
+  </svg>
+
+  <div class="library-view" id="library-view">
+    <aside class="sidebar" aria-label="Bookshelf">
+      <header class="brand-row">
+        <div class="brand">Fein<span>Book Reader</span></div>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark mode">
+          <svg aria-hidden="true"><use href="#moon"/></svg>
+        </button>
+      </header>
+      <div class="sidebar-tools">
+        <button class="button primary" id="add-book" type="button">
+          <svg aria-hidden="true"><use href="#plus"/></svg> Add book
+        </button>
+        <input id="book-file" type="file" accept=".txt,.fb2,.epub" hidden>
+        <label class="search">
+          <svg aria-hidden="true"><use href="#search"/></svg>
+          <input type="search" id="book-search" aria-label="Search by title or author" placeholder="Search books" autocomplete="off">
+        </label>
+        <nav class="navigation" aria-label="Collections">
+          <button type="button" data-section="all" aria-pressed="true">
+            <svg aria-hidden="true"><use href="#books"/></svg>All Books<span></span>
+          </button>
+          <button type="button" data-section="reading" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#reading"/></svg>Reading<span></span>
+          </button>
+          <button type="button" data-section="later" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#later"/></svg>To Read<span></span>
+          </button>
+          <button type="button" data-section="finished" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#finished"/></svg>Finished<span></span>
+          </button>
+          <button type="button" data-section="favorites" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#heart"/></svg>Favorites<span></span>
+          </button>
+        </nav>
+      </div>
+      <nav class="navigation trash-navigation" aria-label="Trash">
+        <button type="button" data-section="trash" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#trash"/></svg>Trash<span></span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="library-main" aria-labelledby="library-title">
+      <header class="library-header">
+        <div>
+          <h1 id="library-title">All Books</h1>
+          <div class="library-meta">
+            <p class="book-count" id="book-count" aria-live="polite"></p>
+            <button type="button" class="import-details" id="import-details" hidden>Import details</button>
+          </div>
+        </div>
+        <label class="sort-control">
+          <span>Sort by</span>
+          <select id="sort-books" aria-label="Sort by">
+            <option value="title">Title (A–Z)</option>
+            <option value="reverseTitle">Title (Z–A)</option>
+            <option value="author">Author</option>
+            <option value="addedAt">Date added</option>
+            <option value="lastReadAt">Last opened</option>
+          </select>
+        </label>
+      </header>
+
+      <ul class="shelf" id="book-shelf" aria-label="Books"></ul>
+      <p class="empty-state" id="empty-state" hidden></p>
+    </main>
+  </div>
+
+  <main class="reader-view" id="reader-view" aria-labelledby="reader-title" hidden>
+    <header class="reader-header">
+      <button class="button back-button" id="back-to-library" type="button" aria-label="Back to library">
+        <svg aria-hidden="true"><use href="#back"/></svg><span>Library</span>
+      </button>
+      <div class="reader-heading">
+        <h1><button id="reader-title" type="button" aria-controls="contents-panel" aria-expanded="false"></button></h1>
+        <nav class="contents-panel" id="contents-panel" aria-label="Table of contents" hidden>
+          <h2>Table of contents</h2>
+          <ol id="contents-list"></ol>
+        </nav>
+      </div>
+      <div class="reader-actions">
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to dark mode">
+          <svg aria-hidden="true"><use href="#moon"/></svg>
+        </button>
+        <button class="icon-button" id="settings-button" type="button" title="Reading settings"
+                aria-label="Reading settings" aria-controls="reading-tools" aria-expanded="false">
+          <svg aria-hidden="true"><use href="#settings"/></svg>
+        </button>
+        <div class="reading-tools" id="reading-tools" role="group" aria-label="Reading settings" hidden>
+          <label>Font
+            <select id="font-family">
+              <option>Segoe UI</option>
+              <option>Calibri</option>
+              <option>Verdana</option>
+              <option>Arial</option>
+              <option>Georgia</option>
+              <option>Cambria</option>
+              <option>Times New Roman</option>
+            </select>
+          </label>
+          <div class="size-control" role="group" aria-label="Font size">
+            <span>Size</span>
+            <button type="button" id="smaller-type" aria-label="Decrease font size">−</button>
+            <output id="font-size" aria-label="Font size"></output>
+            <button type="button" id="larger-type" aria-label="Increase font size">+</button>
+          </div>
+          <label>Layout
+            <select id="page-orientation">
+              <option value="portrait">Portrait</option>
+              <option value="landscape">Landscape</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <div class="reading-area" id="reading-area" tabindex="-1" aria-label="Book text">
+      <article class="reading-page" id="reading-page">
+        <div class="page-viewport" id="page-viewport">
+            <header class="title-page" id="title-page" hidden>
+              <div class="title-sheet">
+                <p id="title-author"></p>
+                <h2 id="title-name"></h2>
+                <p id="title-subtitle"></p>
+                <div class="title-ornament" aria-hidden="true"><i></i></div>
+                <div id="title-epigraph"></div>
+              </div>
+            </header>
+          <div class="page-columns" id="page-columns"></div>
+        </div>
+      </article>
+    </div>
+
+    <footer class="reader-footer">
+      <button class="button" id="previous-page" type="button" aria-label="Previous page" title="Previous page (←)">
+        <svg aria-hidden="true"><use href="#back"/></svg><span>Previous</span>
+      </button>
+      <label id="page-progress">Page
+        <input id="page-number" aria-label="Go to page" type="text" inputmode="numeric" autocomplete="off">
+        <span id="page-count" aria-live="polite"></span>
+      </label>
+      <button class="button" id="next-page" type="button">
+        <span id="next-label">Next</span><svg id="next-arrow" aria-hidden="true"><use href="#back"/></svg>
+      </button>
+    </footer>
+  </main>
+
+  <div class="book-menu" id="book-menu" role="menu" aria-label="Book actions" hidden></div>
+
+  <dialog class="library-dialog" id="import-dialog" aria-labelledby="import-title">
+    <h2 id="import-title">Import details</h2>
+    <ul class="import-results" id="import-results"></ul>
+    <p id="retry-result" role="status"></p>
+    <div class="dialog-actions">
+      <button class="button" id="retry-import" type="button">Retry</button>
+      <button class="button primary" id="close-import" type="button" autofocus>OK</button>
+    </div>
+  </dialog>
+
+  <dialog class="library-dialog delete-dialog" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <h2 id="delete-title">Delete permanently?</h2>
+    <p class="delete-name" id="delete-name"></p>
+    <p id="delete-path"></p>
+    <p id="delete-description"></p>
+    <p class="dialog-error" id="delete-error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <button class="button" id="cancel-delete" type="button" autofocus>Cancel</button>
+      <button class="button danger" id="confirm-delete" type="button">Delete permanently</button>
+    </div>
+  </dialog>
+
+  <p class="status-message" id="status-message" role="status" hidden></p>
+</body>
+</html>
